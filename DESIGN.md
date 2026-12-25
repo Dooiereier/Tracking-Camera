@@ -60,7 +60,7 @@ Stock views, parts and crafts are not changed. Leaving the view restores the nor
 
 **3. The camera's place.** Kept in planet surface coordinates (double precision) and converted each time the
 view updates. The game also calls the view again right after it moves its origin, so nothing in frame
-coordinates is kept. Height: the game's terrain height at that spot, or sea level if higher, plus 2 m. The
+coordinates is kept. Height: the game's terrain height at that spot, or sea level if higher, plus 3 m. The
 game's own check lifts the camera if it still ends up in the ground.
 
 **4. When to place and aim.** In the view's normal update. Crafts move only in physics steps, which come
@@ -72,7 +72,7 @@ in stock views (to test).
 
 | Case | What it does |
 |---|---|
-| Below the horizon | From 2 m high the horizon is only about 2.3 km away on a planet of Droo's size, so on flat ground a rocket on the pad is hidden from about 10 km. The camera stops at the horizon in the craft's direction, eases to a normal view, and the panel says "below the horizon". It picks the craft up again when it rises. |
+| Below the horizon | From 3 m high the horizon is only about 2.8 km away on a planet of Droo's size, so on flat ground a rocket up to about 20 m tall on the pad is hidden from 10 km. The camera stops at the horizon in the craft's direction, eases to a normal view, and the panel says "below the horizon". It picks the craft up again when it rises. |
 | Orbit | Same rule. Beyond the framing distance the craft gets smaller. |
 | Another planet | The game loads only one planet's ground. The view hands over to the normal view with a message, and is available again on the pad's planet. |
 | Staging, undocking, craft change | Follows the player's craft; the pad stays. Zoom eases to the new size. |

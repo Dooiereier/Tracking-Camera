@@ -20,7 +20,7 @@ Any rocket that reaches 100 km. Settings, Mods, Tracking Camera at their default
 
 ## Flight 2: 10 km
 
-Set Distance from Pad to 10 km, launch again. The planet is small: from 2 m high at 10 km a rocket on the pad is
+Set Distance from Pad to 10 km, launch again. The planet is small: from 3 m high at 10 km a small rocket on the pad is
 behind the horizon. The camera should look level at first and pick the rocket up as it climbs.
 
 Quit the game normally afterwards. The measurements are in Player.log, on lines starting with `[TrackingCamera]`.

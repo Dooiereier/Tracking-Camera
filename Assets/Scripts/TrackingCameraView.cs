@@ -18,7 +18,7 @@ namespace TrackingCamera
     {
         public const string ViewName = "Tracking Camera";
 
-        private const double EyeHeight = 2;
+        private const double EyeHeight = 3;
 
         // At 1x the craft's circle fills this share of the picture's height.
         private const float FrameShare = 0.6f;
