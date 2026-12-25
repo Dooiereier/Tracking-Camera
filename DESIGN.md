@@ -1,6 +1,6 @@
 # Tracking Camera: design note
 
-Status: for approval. No mod code yet. Game code read: the installed Juno (files of 18 Nov 2026).
+Status: prototype written, not yet tried in the game. Game code read: the installed Juno (files of 18 Nov 2026).
 **Read** = seen in the game's code. **Calculated** = modelled outside the game. **To test** = only the
 game can tell; the prototype below covers these.
 
@@ -22,7 +22,7 @@ game can tell; the prototype below covers these.
 | Per-frame work | The view's own `Update`, called by the game at the start of each frame, also when paused. |
 | Settings | `ModSettings`: zoom, distance, bearing. Remembered between flights. |
 | Panel | The game's inspector panel (`CreateInspectorPanel`) with three sliders and a status line. Shown while the view is selected. |
-| Button in the view panel | A build action that adds a button to the game's `ViewPanel` layout, then the public `RegisterCameraButton`. To test: whether that hook runs for this nested layout. The view keys reach the view either way. |
+| Button in the view panel | A build action that adds a button to the game's `ViewPanel` layout, then the public `RegisterCameraButton`. The hook also runs for this nested layout (read). The view keys reach the view either way. |
 
 Stock views, parts and crafts are not changed. Leaving the view restores the normal field of view.
 
@@ -72,7 +72,7 @@ in stock views (to test).
 
 | Case | What it does |
 |---|---|
-| Below the horizon | The camera stops at the horizon in the craft's direction, eases to a normal view, and the panel says "below the horizon". It picks the craft up again when it rises. |
+| Below the horizon | From 2 m high the horizon is only about 2.3 km away on a planet of Droo's size, so on flat ground a rocket on the pad is hidden from about 10 km. The camera stops at the horizon in the craft's direction, eases to a normal view, and the panel says "below the horizon". It picks the craft up again when it rises. |
 | Orbit | Same rule. Beyond the framing distance the craft gets smaller. |
 | Another planet | The game loads only one planet's ground. The view hands over to the normal view with a message, and is available again on the pad's planet. |
 | Staging, undocking, craft change | Follows the player's craft; the pad stays. Zoom eases to the new size. |
@@ -110,11 +110,12 @@ Zoom 1x: the craft fills 60% of the picture's height. First-time values: 3 km, b
 ## Project setup
 
 I can make the whole project from files: the ModTools package matches the one in your Auto Exposure project,
-file for file. You would only open `/Users/Ik/TrackingCamera` in Unity 2022.3.62f3 and save the mod.
+file for file. You would only open `/Users/Ik/Tracking Camera` in Unity 2022.3.62f3 and save the mod.
 
 ## First step: a prototype
 
-The view with fixed values and log lines, no panel. One flight answers what is still open:
+The view with log lines, no panel; distance, bearing and zoom are in the mod's settings for now. The mouse wheel
+also zooms. One flight answers what is still open:
 1. The ground around the camera, with the craft on the pad 10 km away, and at 5, 30 and 100 km altitude.
 2. Passing the near/far seam: any flicker or cut in the craft or its flame.
 3. Steadiness of the picture at 20, 50 and 100 km or more.
