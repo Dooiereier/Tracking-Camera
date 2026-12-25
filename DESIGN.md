@@ -92,7 +92,12 @@ half a second. An open parachute may not count (to test).
 1. The craft's start point as recorded in this game session (also after a quickload).
 2. The launch site stored in the craft's own save data, if that site is on the ground and still exists. This
    makes a resumed flight use the real pad.
-3. The ground below the craft when the flight scene starts. This covers starts in the air or in orbit.
+3. The ground straight below the craft when the flight scene starts. This covers new starts in the air or in
+   orbit.
+
+1 and 2 only count if that place is on the planet the craft is at now; otherwise 3 applies.
+Loaded in orbit with a known pad, the craft is usually below that pad's horizon at first: the camera waits at the
+horizon as in question 5. With 3, the craft starts almost overhead and sets as it flies on.
 
 The panel also gets one button, "Set pad here", for flights where none of these is the place you want.
 
@@ -100,7 +105,7 @@ The panel also gets one button, "Set pad here", for flights where none of these 
 
 Zoom 0.25x to 8x, distance 50 m to 100 km (finer steps at short distances), bearing 0 to 359°, "Set pad here",
 and a status line with the distance to the craft and "below the horizon" or "at maximum zoom".
-Zoom 1x: the craft fills 60% of the picture's height. First-time values: 2 km, bearing 90°.
+Zoom 1x: the craft fills 60% of the picture's height. First-time values: 3 km, bearing 180° (due south).
 
 ## Project setup
 
