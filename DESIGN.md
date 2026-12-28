@@ -10,8 +10,8 @@ game can tell; the prototype below covers these.
   public and made to be extended; `CameraManagerScript.AddCameraMode` is public. A small test class with
   everything below compiles against the game's own DLLs.
 - The game draws crafts up to 100,000 km from the camera, so distance itself is not the limit.
-- The game does not limit the field of view. Our own limit would be 0.005°: framing then holds to about
-  190 km for a 10 m craft and 950 km for a 50 m craft (half that at zoom 2x).
+- The game does not limit the field of view. Our own limit is 0.001°, a picture about 2 m high at 100 km.
+  Far below 0.01° the picture shakes: 0.1% of its height at 0.018° and 172 km (measured in flight).
 - The main thing left to test is how the ground near the camera looks when the craft is far away.
 
 ## How it works
@@ -20,7 +20,7 @@ game can tell; the prototype below covers these.
 |---|---|
 | The view | Our own `CameraController`, added as a `CameraMode`. The closest stock view is "Fly By - Stationary" (`FlyByCameraController`), whose structure it follows. |
 | Per-frame work | The view's own `Update`, called by the game at the start of each frame, also when paused. |
-| Settings | `ModSettings`: zoom, distance, bearing. Remembered between flights. |
+| Settings | `ModSettings`: distance, bearing. Remembered between flights. |
 | Panel | The game's inspector panel (`CreateInspectorPanel`) with three sliders and a status line. Shown while the view is selected. |
 | Button in the view panel | A build action that adds a button to the game's `ViewPanel` layout, then the public `RegisterCameraButton`. The hook also runs for this nested layout (read). The view keys reach the view either way. |
 
@@ -72,10 +72,10 @@ in stock views (to test).
 
 | Case | What it does |
 |---|---|
-| Below the horizon | From 3 m high the horizon is only about 2.8 km away on a planet of Droo's size, so on flat ground a rocket up to about 20 m tall on the pad is hidden from 10 km. The camera stops at the horizon in the craft's direction, eases to a normal view, and the panel says "below the horizon". It picks the craft up again when it rises. |
+| Below the horizon | From 3 m high the horizon is only about 2.8 km away on a planet of Droo's size, so on flat ground a rocket up to about 20 m tall on the pad is hidden from 10 km. The camera stops at the horizon in the craft's direction and eases to a normal view. It picks the craft up again when it rises. |
 | Orbit | Same rule. Beyond the framing distance the craft gets smaller. |
 | Another planet | The game loads only one planet's ground. The view hands over to the normal view with a message, and is available again on the pad's planet. |
-| Staging, undocking, craft change | Follows the player's craft; the pad stays. Zoom eases to the new size. |
+| Staging, undocking, craft change | Follows the player's craft; the pad stays. The zoom stays as it is; Fit Craft fits the new size. |
 | Drood (EVA) | The game switches other views off for droods; ours is switched back on. |
 | Quickload | The scene is rebuilt; the pad is found again (question 7). |
 | Paused | Works; the panel can still move the camera. |
@@ -84,9 +84,11 @@ in stock views (to test).
 | Map open | The game doesn't update views then; nothing to do. |
 
 **6. The craft's size.** The radius around the aim point that contains every connected part, from part
-colliders. Exhaust has none, so it doesn't count. A radius doesn't change when the craft turns, so the zoom
-stays steady. Measured again when the craft's structure changes and about once a second, and eased over about
-half a second. An open parachute may not count (to test).
+own colliders. The game's own size calculation also counts the exhaust of burning engines (read), so it isn't used. A radius doesn't change when the craft turns, so the zoom
+stays steady. The zoom uses the radius from the first look in a flight, or from the last Fit Craft; the present
+radius only decides when the craft is below the horizon. Measured again when the craft's structure changes and about once a second, and eased over about
+half a second. An open parachute may not count (to test). Not measured in the extra update while the game moves its
+origin: the colliders are still at their old place then (read).
 
 **7. "Launch pad".** In this order:
 1. The craft's start point as recorded in this game session (also after a quickload).
@@ -99,18 +101,15 @@ half a second. An open parachute may not count (to test).
 Loaded in orbit with a known pad, the craft is usually below that pad's horizon at first: the camera waits at the
 horizon as in question 5. With 3, the craft starts almost overhead and sets as it flies on.
 
-The panel also gets one button, "Set pad here", for flights where none of these is the place you want.
-
 ## Panel
 
-Zoom 0.25x to 8x, distance 50 m to 100 km (finer steps at short distances), bearing 0 to 359°, "Set pad here",
-and a status line with the distance to the craft and "below the horizon" or "at maximum zoom".
-Zoom 1x: the craft fills 60% of the picture's height. First-time values: 3 km, bearing 180° (due south).
+See `DESIGN_POSITIONS.md`: nine places around the craft, the flight menu and the zoom slider.
+Zoom 1x: the craft fills 60% of the picture's height. First-time pad place: 3 km, bearing 180° (due south).
 
 ## Project setup
 
 I can make the whole project from files: the ModTools package matches the one in your Auto Exposure project,
-file for file. You would only open `/Users/Ik/Tracking Camera` in Unity 2022.3.62f3 and save the mod.
+file for file. You would only open this folder in Unity 2022.3.62f3 and save the mod.
 
 ## First step: a prototype
 
