@@ -1,11 +1,14 @@
 namespace TrackingCamera
 {
+    using System.Collections.Generic;
     using ModApi.Craft;
     using UnityEngine;
 
     /// <summary>
-    /// The radius around the camera's aim point that holds every part of the craft, from the parts'
-    /// colliders (exhaust has none). A radius stays about the same when the craft turns.
+    /// The radius around the craft's center that holds every part of it, from the parts' own colliders. Parts far
+    /// apart from the rest don't count, such as launch pad cameras built as parts of the rocket. The game's CalculateBounds would do that too, but it counts an engine's exhaust as well: a
+    /// burning engine has a collider as long as its flame, to damage what it hits. A radius stays about the same when the craft turns.
+    /// Not to be measured while the game moves its origin: the colliders are still at their old place then.
     /// </summary>
     internal sealed class CraftSize
     {
@@ -16,11 +19,13 @@ namespace TrackingCamera
 
         private ICraftScript _craft;
         private int _next;
-        private float _largest;
+
+        // Per collider the distance to its near and its far side.
+        private readonly List<Vector2> _spans = new List<Vector2>();
         private float _measured = SmallestRadius;
         private float _rate;
 
-        /// <summary>The radius in m, eased, so that a lost stage doesn't make the zoom jump.</summary>
+        /// <summary>The radius in m, eased, so that a lost stage changes it gradually.</summary>
         public float Radius { get; private set; } = SmallestRadius;
 
         /// <summary>The whole craft at once, without easing.</summary>
@@ -50,7 +55,7 @@ namespace TrackingCamera
         {
             _craft = craft;
             _next = 0;
-            _largest = 0f;
+            _spans.Clear();
         }
 
         private void Measure(Vector3 center, int count)
@@ -64,20 +69,24 @@ namespace TrackingCamera
                     continue;
                 }
 
-                var bounds = script.CalculateBounds();
-
-                // A part without colliders has an empty box, which need not be at the part.
-                if (bounds.size != Vector3.zero)
+                foreach (var part in script.Colliders)
                 {
-                    _largest = Mathf.Max(_largest, (bounds.center - center).magnitude + bounds.extents.magnitude);
+                    var collider = part != null ? part.Collider : null;
+                    if (collider != null && collider.enabled && !collider.isTrigger)
+                    {
+                        var bounds = collider.bounds;
+                        var middle = (bounds.center - center).magnitude;
+                        var half = bounds.extents.magnitude;
+                        _spans.Add(new Vector2(middle - half, middle + half));
+                    }
                 }
             }
 
             if (_next >= parts.Count)
             {
-                _measured = Mathf.Max(_largest, SmallestRadius);
+                _measured = Mathf.Max(PlaceGeometry.Reach(_spans), SmallestRadius);
                 _next = 0;
-                _largest = 0f;
+                _spans.Clear();
             }
         }
     }

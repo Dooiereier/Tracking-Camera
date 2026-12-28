@@ -2,7 +2,9 @@ namespace TrackingCamera
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using Assets.Scripts;
+    using Assets.Scripts.Flight;
     using ModApi.Craft;
     using ModApi.Flight.Sim;
     using ModApi.State;
@@ -44,7 +46,7 @@ namespace TrackingCamera
             var below = new LaunchPad(planet, planet.PlanetVectorToSurfaceVector(craft.Position), "the ground below the craft");
             foreach (var launch in craft.InitialCraftNodeData)
             {
-                var key = $"{launch.NodeId}|{launch.LaunchTime:F2}|{launch.Name}";
+                var key = KeyOf(launch);
                 if (Math.Abs(time - launch.LaunchTime) < NewLaunchSeconds)
                 {
                     Launches[key] = new LaunchPad(planet, below.Direction, "the start point seen earlier in this session");
@@ -72,15 +74,32 @@ namespace TrackingCamera
         /// </summary>
         public Vector3d PointAt(IPlanetNode planet, double distance, double bearingDegrees, double height)
         {
-            // East and north as the game's own flight data defines them.
-            var east = Vector3d.Cross(Direction, Vector3d.up).normalized;
-            var north = Vector3d.Cross(east, Direction).normalized;
-            var bearing = bearingDegrees * Math.PI / 180;
-            var angle = distance / planet.PlanetData.Radius;
-            var ahead = north * Math.Cos(bearing) + east * Math.Sin(bearing);
-            planet.GetSurfaceCoordinates(Direction * Math.Cos(angle) + ahead * Math.Sin(angle), out var latitude, out var longitude);
+            var way = PlaceGeometry.Heading(Direction, bearingDegrees);
+            return GroundPoint(planet, PlaceGeometry.Go(Direction, way, distance, planet.PlanetData.Radius), height);
+        }
+
+        /// <summary>The point above the ground (or the water) in a direction from the planet's centre.</summary>
+        public static Vector3d GroundPoint(IPlanetNode planet, Vector3d direction, double height)
+        {
+            planet.GetSurfaceCoordinates(direction, out var latitude, out var longitude);
             return planet.GetSurfacePosition(latitude, longitude, AltitudeType.AboveGroundLevel, height);
         }
+
+        /// <summary>The compass heading of the craft's launch site on its present planet, if it has one.</summary>
+        public static double? HeadingOf(ICraftNode craft)
+        {
+            // For a new launch the game has the site at hand; after a quickload only the craft's save data does.
+            var planet = craft.Parent.PlanetData.Name;
+            var site = FlightSceneScript.Instance?.LoadParameters?.LaunchLocation;
+            if (site == null || site.PlanetName != planet)
+            {
+                site = craft.InitialCraftNodeData.Select(x => FindSite(x, planet)).FirstOrDefault(x => x != null);
+            }
+
+            return site?.HeadingSimple;
+        }
+
+        private static string KeyOf(InitialCraftNodeData launch) => $"{launch.NodeId}|{launch.LaunchTime:F2}|{launch.Name}";
 
         private static LaunchLocation FindSite(InitialCraftNodeData launch, string planetName)
         {

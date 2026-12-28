@@ -13,7 +13,6 @@ namespace TrackingCamera
         private const string PanelId = "Ui/Xml/Flight/ViewPanel";
         private const string NeighbourId = "camera-fly-by-stationary";
         private const string ButtonId = "tracking-camera-button";
-        private const string Icon = "Ui/Sprites/Common/IconSearch";
 
         private static bool _inLayout;
 
@@ -49,7 +48,7 @@ namespace TrackingCamera
             var button = new XElement(neighbour);
             button.SetAttributeValue("id", ButtonId);
             button.SetAttributeValue("tooltip", TrackingCameraView.ViewName);
-            button.Elements().FirstOrDefault(x => x.Name.LocalName == "Image")?.SetAttributeValue("sprite", Icon);
+            button.Elements().FirstOrDefault(x => x.Name.LocalName == "Image")?.SetAttributeValue("sprite", Icons.ViewPath);
             neighbour.AddAfterSelf(button);
         }
     }

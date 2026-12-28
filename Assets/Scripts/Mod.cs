@@ -15,9 +15,10 @@ namespace Assets.Scripts
 
         protected override void OnModInitialized()
         {
-            // Registers the settings category, so that it shows in the menu.
+            // Registers the settings category, so that the game stores them.
             _ = ModSettings.Instance;
             ViewButton.AddToViewPanel();
+            FlightButton.Register();
             Game.Instance.SceneManager.SceneLoaded += (sender, e) => TrackingCameraHost.CreateIfInFlight();
             Log.Info("Started: prototype.");
         }
